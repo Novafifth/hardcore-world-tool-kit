@@ -71,12 +71,11 @@ class DeathReporter
 		}
 	}
 
-	/** An own death with no broadcast: sent with the tile and the monster that was attacking, if one was. */
+	/** An own death with no broadcast is not a Hardcore death (a minigame's, say): not sent. */
 	synchronized void tick(long now)
 	{
 		if (ownTile != null && now - ownAt > OWN_WAIT)
 		{
-			send(null, ownTile, ownKiller, ownAt);
 			ownTile = null;
 			ownKiller = null;
 		}
