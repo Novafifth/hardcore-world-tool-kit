@@ -113,6 +113,7 @@ class ItemView
 	private final JPanel bookHolder = column();
 	private final JPanel tradesSection = column();
 	private final RowList<RowList.Keyed<MarketData.Trade>> tradeRows;
+	static final int MAX_TRADES = 15;
 	private final JPanel mineSection = column();
 	private final RowList<RowList.Keyed<TradeEvent>> mineRows;
 	private final JPanel profitSection = column();
@@ -878,7 +879,7 @@ class ItemView
 	}
 
 	/**
-	 * Rows for "Recent trades": fills and GE History rows. Offer placements and cancellations aren't trades.
+	 * Rows for "Recent trades": fills and GE History rows, at most {@link #MAX_TRADES}. Offer placements and cancellations aren't trades.
 	 */
 	static List<MarketData.Trade> recentTrades(List<MarketData.Trade> trades)
 	{
@@ -889,7 +890,7 @@ class ItemView
 		List<MarketData.Trade> shown = new ArrayList<>();
 		for (MarketData.Trade t : trades)
 		{
-			if (TradeEvent.isTrade(t.getKind()))
+			if (TradeEvent.isTrade(t.getKind()) && shown.size() < MAX_TRADES)
 			{
 				shown.add(t);
 			}

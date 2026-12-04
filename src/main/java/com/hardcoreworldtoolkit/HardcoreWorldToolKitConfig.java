@@ -17,7 +17,7 @@ public interface HardcoreWorldToolKitConfig extends Config
 	 * The statistics button shows a red dot until it has been clicked once since this number last went up. Raise it when
 	 * the website has something new to show, so everyone sees the dot again.
 	 */
-	int STATS_NOTICE = 2;
+	int STATS_NOTICE = 3;
 	String KEY_SHARE = "shareTrades";
 	String KEY_SHARE_DEATHS = "shareDeaths";
 	String KEY_LOCAL_LOG = "saveLocalLog";

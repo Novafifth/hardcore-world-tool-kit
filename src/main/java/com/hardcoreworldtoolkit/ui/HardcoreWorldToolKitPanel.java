@@ -333,6 +333,7 @@ public class HardcoreWorldToolKitPanel extends PluginPanel
 		JButton discord = new JButton(Icons.discord());
 		discord.setPreferredSize(new Dimension(HEADER_HEIGHT, HEADER_HEIGHT));
 		discord.setFocusPainted(false);
+		discord.setBackground(PanelComponents.DISCORD);
 		discord.setToolTipText("Join the Hardcore World Tool Kit Discord");
 		discord.addActionListener(e -> LinkBrowser.browse(DiscordFooter.INVITE_URL));
 		buttons.add(discord);
