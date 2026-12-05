@@ -294,4 +294,56 @@ public final class MarketData
 		private Long lastFillSell;
 		private Long lastFillSellTime;
 	}
+
+	@Getter
+	@EqualsAndHashCode
+	public static class Player
+	{
+		private String name;
+		private int deaths;
+		private int kills;
+		private Integer killRank;
+		private int bestStreak;
+		private Death lastDeath;
+		private Hiscores hiscores;
+
+		public String getName()
+		{
+			return plainName(name);
+		}
+	}
+
+	@Getter
+	@EqualsAndHashCode
+	public static class Death
+	{
+		private long at;
+		private String region;
+		private String other;
+		private boolean byPlayer;
+
+		public String getOther()
+		{
+			return plainName(other);
+		}
+	}
+
+	@Getter
+	@EqualsAndHashCode
+	public static class Hiscores
+	{
+		private String status;
+		private Integer total;
+		private Integer combat;
+		private Long rank;
+		private List<Skill> skills = Collections.emptyList();
+	}
+
+	@Getter
+	@EqualsAndHashCode
+	public static class Skill
+	{
+		private String name;
+		private int level;
+	}
 }

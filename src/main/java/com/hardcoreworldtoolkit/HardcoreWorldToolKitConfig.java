@@ -24,6 +24,7 @@ public interface HardcoreWorldToolKitConfig extends Config
 	String KEY_AUTO_OPEN = "autoOpenFromGe";
 	String KEY_GE_SWITCH = "geSwitchPanel";
 	String KEY_ITEM_MENU = "itemMenuOption";
+	String KEY_PLAYER_MENU = "playerMenuOption";
 	String KEY_SHOW_PROFIT = "showProfit";
 	String KEY_STALE_HOURS = "staleHours";
 	String KEY_FLIPS_GOLD = "flipsGold";
@@ -186,6 +187,18 @@ public interface HardcoreWorldToolKitConfig extends Config
 		section = SECTION_PANEL
 	)
 	default boolean itemMenuOption()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = KEY_PLAYER_MENU,
+		name = "Right-click \"HC profile\"",
+		description = "Add \"HC profile\" to the right-click menu of players and chat names (only while connected)",
+		position = 2,
+		section = SECTION_PANEL
+	)
+	default boolean playerMenuOption()
 	{
 		return true;
 	}

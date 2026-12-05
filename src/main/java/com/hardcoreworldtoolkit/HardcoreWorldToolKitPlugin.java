@@ -108,6 +108,7 @@ public class HardcoreWorldToolKitPlugin extends Plugin
 	 */
 	static final String ANY_WORLD_PROPERTY = "hardcoreworldtoolkit.anyWorld";
 	private static final String MENU_OPTION = "HC prices";
+	private static final String PROFILE_OPTION = "HC profile";
 	/** Offer updates within this many ticks of login are the client replaying state, not live trades. */
 	private static final int LOGIN_BURST_TICKS = 2;
 	/**
@@ -923,6 +924,17 @@ public class HardcoreWorldToolKitPlugin extends Plugin
 	public void onMenuEntryAdded(MenuEntryAdded e)
 	{
 		MenuEntry entry = e.getMenuEntry();
+		boolean name = entry.getPlayer() != null ? "Follow".equals(e.getOption()) : "Add ignore".equals(e.getOption()) || "Message".equals(e.getOption());
+		if (name && config.playerMenuOption() && config.connected() && isTrackedWorld())
+		{
+			String player = Text.toJagexName(Text.removeTags(entry.getPlayer() != null ? entry.getPlayer().getName() : e.getTarget()));
+			client.getMenu().createMenuEntry(1)
+				.setOption(PROFILE_OPTION)
+				.setTarget(e.getTarget())
+				.setType(MenuAction.RUNELITE)
+				.onClick(me -> openProfile(player));
+			return;
+		}
 		if (!"Examine".equals(e.getOption()) || entry.getItemId() <= 0 || !isTrackedWorld() || !config.itemMenuOption())
 		{
 			return;
@@ -938,6 +950,20 @@ public class HardcoreWorldToolKitPlugin extends Plugin
 			.setTarget(e.getTarget())
 			.setType(MenuAction.RUNELITE)
 			.onClick(me -> openInPanel(itemId, true, false));
+	}
+
+	private void openProfile(String name)
+	{
+		SwingUtilities.invokeLater(() ->
+		{
+			HardcoreWorldToolKitPanel p = panel;
+			NavigationButton nav = navButton;
+			if (p != null && nav != null)
+			{
+				p.openPlayer(name);
+				clientToolbar.openPanel(nav);
+			}
+		});
 	}
 
 	/**

@@ -136,6 +136,11 @@ public class MarketClient
 		get(url("v1/gaps").addQueryParameter("limit", "200"), false, MarketData.Gaps.class, EDT, ok, err);
 	}
 
+	public void player(String name, Consumer<MarketData.Player> ok, Consumer<String> err)
+	{
+		get(url("v1/site/player").addQueryParameter("name", name), true, MarketData.Player.class, EDT, ok, err);
+	}
+
 	/** The estimated Hardcore : OSRS gold rate, from what an Old school bond costs on each market. */
 	public void swapRate(Consumer<MarketData.SwapRate> ok, Consumer<String> err)
 	{

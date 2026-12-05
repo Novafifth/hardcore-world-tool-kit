@@ -64,6 +64,7 @@ public class HardcoreWorldToolKitPanel extends PluginPanel
 	private static final String CARD_HOME = "home";
 	private static final String CARD_ITEM = "item";
 	private static final String CARD_SEARCH = "search";
+	private static final String CARD_PLAYER = "player";
 	private static final int MAX_SEARCH_RESULTS = 30;
 	private static final int REFRESH_MS = 30_000;
 	/** How often the home card asks for the bond rate (the server's estimate changes slowly). */
@@ -135,6 +136,7 @@ public class HardcoreWorldToolKitPanel extends PluginPanel
 	private JPanel pinned;
 	private JButton stats;
 	private final ItemView itemView;
+	private final PlayerView playerView;
 	private final Timer refreshTimer;
 	private int refreshesSkipped;
 	private long bondAt;
@@ -213,6 +215,7 @@ public class HardcoreWorldToolKitPanel extends PluginPanel
 		});
 		itemView.setGeAskActions(() -> answerGeAsk(false), () -> answerGeAsk(true));
 		itemView.setConnectAction(this::connect);
+		playerView = new PlayerView(market, this::leaveSearch);
 		feedConnected = config.connected();
 
 		setLayout(new BorderLayout(0, 8));
@@ -253,6 +256,7 @@ public class HardcoreWorldToolKitPanel extends PluginPanel
 		cardPanel.add(pinTop(homeView.getComponent()), CARD_HOME);
 		cardPanel.add(pinTop(itemView.getComponent()), CARD_ITEM);
 		cardPanel.add(pinTop(searchResults), CARD_SEARCH);
+		cardPanel.add(pinTop(playerView.getComponent()), CARD_PLAYER);
 		add(cardPanel, BorderLayout.CENTER);
 
 		refreshTimer = new Timer(REFRESH_MS, e ->
@@ -839,6 +843,12 @@ public class HardcoreWorldToolKitPanel extends PluginPanel
 		showCard(itemView.hasItem() ? CARD_ITEM : CARD_HOME);
 		feedFullNext = true;
 		refresh();
+	}
+
+	public void openPlayer(String name)
+	{
+		playerView.open(name);
+		showCard(CARD_PLAYER);
 	}
 
 	/* -------------------------------------------------------------- item */
