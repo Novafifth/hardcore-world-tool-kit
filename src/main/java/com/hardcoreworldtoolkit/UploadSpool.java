@@ -32,7 +32,7 @@ final class UploadSpool
 
 	private final Dir dir;
 	private final Gson gson;
-	/** What was last written, so an unchanged queue isn't rewritten every 30 seconds. */
+	/** What was last written, so an unchanged queue isn't rewritten every minute. */
 	private List<TradeUploader.Queued> lastSaved = Collections.emptyList();
 	/** A failed save was already logged as a warning. */
 	private boolean warned;
@@ -112,7 +112,7 @@ final class UploadSpool
 		}
 		catch (IOException ex)
 		{
-			// Retried every 30 seconds: warn once, then only at debug level until a save works again.
+			// Retried every minute: warn once, then only at debug level until a save works again.
 			if (!warned)
 			{
 				warned = true;

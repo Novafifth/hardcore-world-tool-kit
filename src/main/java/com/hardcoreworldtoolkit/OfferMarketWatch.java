@@ -14,7 +14,7 @@ import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 
 /**
- * Keeps your open offers compared with the market: fetches quotes for their items (at most once a minute on its own,
+ * Keeps your open offers compared with the market: fetches quotes for their items (at most every 2 minutes on its own,
  * or every {@link #DEMAND_MS} when asked), evaluates them ({@link OfferWatch}) and reports the result, plus an alert
  * text when an offer just got undercut or outbid ({@link AlertGate}).
  * <p>
@@ -24,7 +24,7 @@ import java.util.function.Supplier;
 class OfferMarketWatch
 {
 	/** Automatic checks at most this often. */
-	static final long AUTO_MS = 60_000;
+	static final long AUTO_MS = 120_000;
 	/** Checks asked for (refresh button, new item in your offers) at most this often. */
 	static final long DEMAND_MS = 10_000;
 

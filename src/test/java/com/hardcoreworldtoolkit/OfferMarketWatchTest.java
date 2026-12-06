@@ -73,14 +73,14 @@ public class OfferMarketWatchTest
 	}
 
 	@Test
-	public void newItemAsksRightAwayThenAutoWaitsAMinute()
+	public void newItemAsksRightAwayThenAutoWaitsTwoMinutes()
 	{
 		watch.setOffers(Collections.singletonList(sell(0, 536, 1000)));
 		assertEquals(1, calls.size());
 		assertEquals(Collections.singletonList(536), calls.get(0).ids);
 		calls.get(0).ok.accept(items("{\"items\":[]}"));
 
-		now += 59_000;
+		now += OfferMarketWatch.AUTO_MS - 1_000;
 		assertFalse(watch.refresh(false));
 		now += 1_000;
 		assertTrue(watch.refresh(false));
@@ -149,7 +149,7 @@ public class OfferMarketWatchTest
 		assertNull(r.getError());
 		assertEquals(Collections.singletonList("Hardcore World Tool Kit: your Item 536 sell offer (1,000) was undercut at 900."), alerts);
 
-		now += 60_000;
+		now += OfferMarketWatch.AUTO_MS;
 		assertTrue(watch.refresh(false));
 		calls.get(1).ok.accept(items("{\"items\":[{\"id\":536,\"bestAsk\":900}]}"));
 		assertEquals(1, alerts.size());

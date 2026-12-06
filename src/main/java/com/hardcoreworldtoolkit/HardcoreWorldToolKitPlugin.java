@@ -121,10 +121,10 @@ public class HardcoreWorldToolKitPlugin extends Plugin
 	/** How often (ticks) to record that the offers were still unchanged, bounding when a logged-out fill happened. */
 	private static final int SEEN_INTERVAL_TICKS = 100;
 	/** After a fill, upload within about this long instead of waiting for the next scheduled flush. */
-	private static final int FLUSH_SOON_SECONDS = 8;
+	private static final int FLUSH_SOON_SECONDS = 20;
 	/** Tries for that upload while another one is still running. */
 	private static final int FLUSH_SOON_TRIES = 3;
-	/** How often the offer check runs; {@link OfferMarketWatch} decides whether it actually fetches (at most once a minute). */
+	/** How often the offer check runs; {@link OfferMarketWatch} decides whether it actually fetches (at most every 2 minutes). */
 	private static final int OFFER_CHECK_SECONDS = 10;
 	/** RuneLite script callbacks around the GE offer setup's description text (see {@link GePriceText}). */
 	static final String GE_BUY_EXAMINE = "geBuyExamineText";
@@ -292,7 +292,7 @@ public class HardcoreWorldToolKitPlugin extends Plugin
 		deletion = new DataDeletion(api, gson, store, up,
 			() -> configManager.setConfiguration(HardcoreWorldToolKitConfig.GROUP, HardcoreWorldToolKitConfig.KEY_CONNECTED, false));
 		store.reset();
-		flushTask = executor.scheduleWithFixedDelay(this::scheduledFlush, 15, 30, TimeUnit.SECONDS);
+		flushTask = executor.scheduleWithFixedDelay(this::scheduledFlush, 15, 60, TimeUnit.SECONDS);
 		MarketClient market = new MarketClient(api, gson, base, HARDCORE_ECONOMY);
 		market.setBackoff(backoff);
 		geQuotes = new ItemQuoteCache(market::itemAsync);
