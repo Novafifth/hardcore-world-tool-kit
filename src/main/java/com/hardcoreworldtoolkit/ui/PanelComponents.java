@@ -151,6 +151,27 @@ final class PanelComponents
 		return row;
 	}
 
+	/** {@link #lineRow(String, String, Color)} with a muted second line. */
+	static JComponent lineRow2(String text, String line2, String right, Color accent, String tooltip)
+	{
+		JPanel row = new JPanel(new BorderLayout(6, 0));
+		row.setBackground(ColorScheme.DARKER_GRAY_COLOR);
+		row.setBorder(BorderFactory.createCompoundBorder(
+			BorderFactory.createMatteBorder(0, 2, 0, 0, accent), new EmptyBorder(3, 6, 3, 6)));
+		JPanel lines = new JPanel(new GridLayout(2, 1));
+		lines.setOpaque(false);
+		lines.add(smallLabel(text, Color.WHITE));
+		lines.add(smallLabel(line2, ColorScheme.LIGHT_GRAY_COLOR));
+		row.add(lines, BorderLayout.CENTER);
+		JLabel when = mutedLabel(right);
+		when.setVerticalAlignment(SwingConstants.TOP);
+		row.add(when, BorderLayout.EAST);
+		row.setToolTipText(tooltip);
+		row.setAlignmentX(Component.LEFT_ALIGNMENT);
+		row.setMaximumSize(new Dimension(Integer.MAX_VALUE, row.getPreferredSize().height));
+		return row;
+	}
+
 	static JComponent clickable(JComponent row, Runnable onClick)
 	{
 		row.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));

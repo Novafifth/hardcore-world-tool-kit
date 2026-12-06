@@ -9,6 +9,7 @@ import static com.hardcoreworldtoolkit.ui.PanelComponents.clickable;
 import static com.hardcoreworldtoolkit.ui.PanelComponents.column;
 import static com.hardcoreworldtoolkit.ui.PanelComponents.iconButton;
 import static com.hardcoreworldtoolkit.ui.PanelComponents.lineRow;
+import static com.hardcoreworldtoolkit.ui.PanelComponents.lineRow2;
 import static com.hardcoreworldtoolkit.ui.PanelComponents.linkLabel;
 import static com.hardcoreworldtoolkit.ui.PanelComponents.mutedLabel;
 import static com.hardcoreworldtoolkit.ui.PanelComponents.segButton;
@@ -229,9 +230,10 @@ class HomeView
 			return clickable(lineRow(g.getKiller(), g.getKills() + " kills", GOOD), () -> onPlayer.accept(g.getKiller()));
 		}
 		String by = g.getKiller() != null ? g.getKiller() : g.isByPlayer() ? "a player" : g.getRegion();
-		String text = (g.getVictim() != null ? g.getVictim() : "A player") + (g.getLevel() != null ? " (" + g.getLevel() + ")" : "") + (by != null ? " \u00b7 " + by : "");
-		JComponent row = lineRow(text, Format.ago(g.getAt()), HC_RED, ColorScheme.LIGHT_GRAY_COLOR,
-			text + (g.getRegion() != null && !g.getRegion().equals(by) ? " \u00b7 " + g.getRegion() : ""));
+		String name = g.getVictim() != null ? g.getVictim() : "A player";
+		String line2 = (g.getLevel() != null ? "Total " + g.getLevel() + (by != null ? " \u00b7 " : "") : "") + (by != null ? by : "");
+		JComponent row = lineRow2(name, line2, Format.ago(g.getAt()), HC_RED,
+			name + ": " + line2 + (g.getRegion() != null && !g.getRegion().equals(by) ? " \u00b7 " + g.getRegion() : ""));
 		return g.getVictim() != null ? clickable(row, () -> onPlayer.accept(g.getVictim())) : row;
 	}
 
