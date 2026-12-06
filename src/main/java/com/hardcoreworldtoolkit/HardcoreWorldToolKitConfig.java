@@ -193,8 +193,8 @@ public interface HardcoreWorldToolKitConfig extends Config
 
 	@ConfigItem(
 		keyName = KEY_PLAYER_MENU,
-		name = "Right-click \"HC profile\"",
-		description = "Add \"HC profile\" to the right-click menu of players and chat names (only while connected)",
+		name = "Right-click \"HCW Hiscore\"",
+		description = "Add \"HCW Hiscore\" to the right-click menu of players and chat names (only while connected)",
 		position = 2,
 		section = SECTION_PANEL
 	)

@@ -82,15 +82,21 @@ final class PanelComponents
 	static JComponent tradeRow(ItemManager itemManager, int itemId, String name, String line2, String right,
 		boolean rightBelow, BiConsumer<Integer, String> onOpen)
 	{
+		JLabel icon = new JLabel();
+		itemManager.getImage(itemId).addTo(icon);
+		String display = name == null || name.isEmpty() ? "Item " + itemId : name;
+		return iconRow(icon, display, line2, right, rightBelow, () -> onOpen.accept(itemId, display));
+	}
+
+	/** {@link #tradeRow} with any icon. */
+	static JComponent iconRow(JLabel icon, String display, String line2, String right, boolean rightBelow, Runnable onClick)
+	{
 		JPanel row = new JPanel(new BorderLayout(6, 0));
 		row.setBackground(ColorScheme.DARKER_GRAY_COLOR);
 		row.setBorder(new EmptyBorder(3, 4, 3, 6));
-		JLabel icon = new JLabel();
 		icon.setPreferredSize(new Dimension(32, 30));
-		itemManager.getImage(itemId).addTo(icon);
 		row.add(icon, BorderLayout.WEST);
 
-		String display = name == null || name.isEmpty() ? "Item " + itemId : name;
 		JPanel text = new JPanel(new GridLayout(line2 == null ? 1 : 2, 1));
 		text.setOpaque(false);
 		text.add(smallLabel(display, Color.WHITE));
@@ -118,28 +124,7 @@ final class PanelComponents
 		row.setAlignmentX(Component.LEFT_ALIGNMENT);
 		// After all children are added, so the preferred height is final.
 		row.setMaximumSize(new Dimension(Integer.MAX_VALUE, row.getPreferredSize().height));
-		row.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-		row.addMouseListener(new MouseAdapter()
-		{
-			@Override
-			public void mouseClicked(MouseEvent e)
-			{
-				onOpen.accept(itemId, display);
-			}
-
-			@Override
-			public void mouseEntered(MouseEvent e)
-			{
-				row.setBackground(ColorScheme.DARKER_GRAY_HOVER_COLOR);
-			}
-
-			@Override
-			public void mouseExited(MouseEvent e)
-			{
-				row.setBackground(ColorScheme.DARKER_GRAY_COLOR);
-			}
-		});
-		return row;
+		return clickable(row, onClick);
 	}
 
 	/**
@@ -163,6 +148,32 @@ final class PanelComponents
 		row.setToolTipText(tooltip);
 		row.setAlignmentX(Component.LEFT_ALIGNMENT);
 		row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 24));
+		return row;
+	}
+
+	static JComponent clickable(JComponent row, Runnable onClick)
+	{
+		row.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+		row.addMouseListener(new MouseAdapter()
+		{
+			@Override
+			public void mouseClicked(MouseEvent e)
+			{
+				onClick.run();
+			}
+
+			@Override
+			public void mouseEntered(MouseEvent e)
+			{
+				row.setBackground(ColorScheme.DARKER_GRAY_HOVER_COLOR);
+			}
+
+			@Override
+			public void mouseExited(MouseEvent e)
+			{
+				row.setBackground(ColorScheme.DARKER_GRAY_COLOR);
+			}
+		});
 		return row;
 	}
 

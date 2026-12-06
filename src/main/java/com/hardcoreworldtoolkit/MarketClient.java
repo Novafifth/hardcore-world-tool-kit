@@ -141,6 +141,11 @@ public class MarketClient
 		get(url("v1/site/player").addQueryParameter("name", name), true, MarketData.Player.class, EDT, ok, err);
 	}
 
+	public void graveyard(Consumer<MarketData.Graveyard> ok, Consumer<String> err)
+	{
+		get(url("v1/deaths/boards"), false, MarketData.Graveyard.class, EDT, ok, err);
+	}
+
 	/** The estimated Hardcore : OSRS gold rate, from what an Old school bond costs on each market. */
 	public void swapRate(Consumer<MarketData.SwapRate> ok, Consumer<String> err)
 	{

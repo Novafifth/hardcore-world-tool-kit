@@ -108,7 +108,7 @@ public class HardcoreWorldToolKitPlugin extends Plugin
 	 */
 	static final String ANY_WORLD_PROPERTY = "hardcoreworldtoolkit.anyWorld";
 	private static final String MENU_OPTION = "HC prices";
-	private static final String PROFILE_OPTION = "HC profile";
+	private static final String PROFILE_OPTION = "HCW Hiscore";
 	/** Offer updates within this many ticks of login are the client replaying state, not live trades. */
 	private static final int LOGIN_BURST_TICKS = 2;
 	/**
@@ -358,6 +358,14 @@ public class HardcoreWorldToolKitPlugin extends Plugin
 		{
 			int value = itemManager.getItemComposition(id).getHaPrice();
 			SwingUtilities.invokeLater(() -> answer.accept(value));
+		}));
+		panel.setMyProfile(() -> clientThread.invoke(() ->
+		{
+			Player me = client.getLocalPlayer();
+			if (me != null && me.getName() != null)
+			{
+				openProfile(Text.toJagexName(me.getName()));
+			}
 		}));
 		navButton = NavigationButton.builder()
 			.tooltip("Hardcore World Tool Kit")

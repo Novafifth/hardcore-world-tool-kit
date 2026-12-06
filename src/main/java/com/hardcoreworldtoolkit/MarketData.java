@@ -304,8 +304,12 @@ public final class MarketData
 		private int kills;
 		private Integer killRank;
 		private int bestStreak;
+		private int liveStreak;
 		private Death lastDeath;
 		private Hiscores hiscores;
+		private List<Death> recent = Collections.emptyList();
+		private List<Grave> killers = Collections.emptyList();
+		private List<Grave> regions = Collections.emptyList();
 
 		public String getName()
 		{
@@ -317,14 +321,49 @@ public final class MarketData
 	@EqualsAndHashCode
 	public static class Death
 	{
+		private String kind;
 		private long at;
 		private String region;
 		private String other;
 		private boolean byPlayer;
+		private Integer level;
 
 		public String getOther()
 		{
 			return plainName(other);
+		}
+	}
+
+	@Getter
+	@EqualsAndHashCode
+	public static class Graveyard
+	{
+		private List<Grave> recent = Collections.emptyList();
+		private List<Grave> highest = Collections.emptyList();
+		private List<Grave> topPlayers = Collections.emptyList();
+	}
+
+	@Getter
+	@EqualsAndHashCode
+	public static class Grave
+	{
+		private long at;
+		private String region;
+		private String victim;
+		private Integer level;
+		private String killer;
+		private boolean byPlayer;
+		private int kills;
+		private int deaths;
+
+		public String getVictim()
+		{
+			return plainName(victim);
+		}
+
+		public String getKiller()
+		{
+			return plainName(killer);
 		}
 	}
 

@@ -1,6 +1,7 @@
 package com.hardcoreworldtoolkit.ui;
 
 import static com.hardcoreworldtoolkit.ui.PanelComponents.column;
+import static com.hardcoreworldtoolkit.ui.PanelComponents.iconRow;
 import static com.hardcoreworldtoolkit.ui.PanelComponents.linkLabel;
 import static com.hardcoreworldtoolkit.ui.PanelComponents.pinTop;
 import static com.hardcoreworldtoolkit.ui.PanelComponents.smallLabel;
@@ -137,6 +138,8 @@ public class HardcoreWorldToolKitPanel extends PluginPanel
 	private JButton stats;
 	private final ItemView itemView;
 	private final PlayerView playerView;
+	private String playerBack = CARD_HOME;
+	private Runnable myProfile = () -> { };
 	private final Timer refreshTimer;
 	private int refreshesSkipped;
 	private long bondAt;
@@ -206,7 +209,7 @@ public class HardcoreWorldToolKitPanel extends PluginPanel
 		profitSection = new ProfitSection(rebuildProfit, this::openItem);
 		homeView = new HomeView(itemManager, welcomeCard.getComponent(), offersSection.getComponent(),
 			profitSection.getComponent(), this::refresh,
-			() -> refresh(true), this::openItem);
+			() -> refresh(true), this::openItem, this::openPlayer, () -> myProfile.run());
 		itemView = new ItemView(config, itemManager, market, this::shownMyTrades, this::shownOffers, this::shownReport,
 			this::shownProfit, () ->
 		{
@@ -215,7 +218,11 @@ public class HardcoreWorldToolKitPanel extends PluginPanel
 		});
 		itemView.setGeAskActions(() -> answerGeAsk(false), () -> answerGeAsk(true));
 		itemView.setConnectAction(this::connect);
-		playerView = new PlayerView(market, this::leaveSearch);
+		playerView = new PlayerView(market, () ->
+		{
+			showCard(playerBack);
+			refresh();
+		}, this::openPlayer);
 		feedConnected = config.connected();
 
 		setLayout(new BorderLayout(0, 8));
@@ -651,6 +658,11 @@ public class HardcoreWorldToolKitPanel extends PluginPanel
 			market.gaps(r -> homeView.showGaps(r.getGaps()), homeView::showTabError);
 			return;
 		}
+		if (homeView.isShowingHiscores())
+		{
+			market.graveyard(homeView::showGraves, homeView::showTabError);
+			return;
+		}
 		loadBond();
 		loadFeed(feedFullNext || lastFeedId <= 0 || feedPollsSinceFull >= FULL_FEED_EVERY);
 	}
@@ -803,8 +815,14 @@ public class HardcoreWorldToolKitPanel extends PluginPanel
 			return;
 		}
 		searchResults.removeAll();
+		boolean player = isPlayerName(q);
+		if (player)
+		{
+			searchResults.add(iconRow(new JLabel(Icons.skull()), q, "HCW Hiscore", null, false, () -> openPlayer(q)));
+			searchResults.add(Box.createVerticalStrut(2));
+		}
 		List<ItemPrice> results = itemManager.search(q);
-		if (results.isEmpty())
+		if (results.isEmpty() && !player)
 		{
 			searchResults.add(wrapText("No tradeable items match \"" + q + "\".", ColorScheme.LIGHT_GRAY_COLOR));
 		}
@@ -832,6 +850,10 @@ public class HardcoreWorldToolKitPanel extends PluginPanel
 		{
 			openItem(results.get(0).getId(), results.get(0).getName());
 		}
+		else if (isPlayerName(q))
+		{
+			openPlayer(q);
+		}
 	}
 
 	/**
@@ -845,8 +867,22 @@ public class HardcoreWorldToolKitPanel extends PluginPanel
 		refresh();
 	}
 
+	private boolean isPlayerName(String q)
+	{
+		return effectiveConnected() && q.matches("[A-Za-z0-9 _-]{1,12}");
+	}
+
+	public void setMyProfile(Runnable open)
+	{
+		myProfile = open;
+	}
+
 	public void openPlayer(String name)
 	{
+		if (!CARD_PLAYER.equals(currentCard))
+		{
+			playerBack = currentCard;
+		}
 		playerView.open(name);
 		showCard(CARD_PLAYER);
 	}

@@ -3,8 +3,13 @@ package com.hardcoreworldtoolkit.ui;
 import static com.hardcoreworldtoolkit.ui.Format.compact;
 import static com.hardcoreworldtoolkit.ui.Format.describe;
 import static com.hardcoreworldtoolkit.ui.Format.when;
+import static com.hardcoreworldtoolkit.ui.PanelComponents.GOOD;
+import static com.hardcoreworldtoolkit.ui.PanelComponents.HC_RED;
+import static com.hardcoreworldtoolkit.ui.PanelComponents.clickable;
 import static com.hardcoreworldtoolkit.ui.PanelComponents.column;
 import static com.hardcoreworldtoolkit.ui.PanelComponents.iconButton;
+import static com.hardcoreworldtoolkit.ui.PanelComponents.lineRow;
+import static com.hardcoreworldtoolkit.ui.PanelComponents.linkLabel;
 import static com.hardcoreworldtoolkit.ui.PanelComponents.mutedLabel;
 import static com.hardcoreworldtoolkit.ui.PanelComponents.segButton;
 import static com.hardcoreworldtoolkit.ui.PanelComponents.styleSeg;
@@ -24,6 +29,7 @@ import java.awt.GridLayout;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import javax.swing.Box;
 import javax.swing.JButton;
 import javax.swing.JComponent;
@@ -38,7 +44,7 @@ import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.util.QuantityFormatter;
 
 /**
- * Home card: the "Get started" card (when there is something to set up), your open offers, your profit, Market / My trades tabs, an "updated" line
+ * Home card: the "Get started" card (when there is something to set up), your open offers, your profit, Market / Trading / Hiscores tabs, an "updated" line
  * with a refresh button, a stats line and the list. The two lists are separate {@link RowList}s, so switching tabs
  * or refreshing never rebuilds rows that are already there. EDT only.
  */
@@ -59,12 +65,14 @@ class HomeView
 	private final RowList<RowList.Keyed<TradeEvent>> mineList;
 	private final RowList<MarketData.Flip> flipsList;
 	private final RowList<MarketData.Gap> gapsList;
+	private final RowList<MarketData.Grave> graveList;
 	private final JPanel subTabs = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+	private final JLabel myProfile;
 
-	/** 0 Market, 1 Flips, 2 Gaps. */
+	/** 0 Market, 1 Trading, 2 Hiscores. */
 	private int tab;
-	/** Under Market: My trades instead of Live. */
-	private boolean showMine;
+	/** Each tab's toggle: Live / My trades, Flips / Gaps, Just died / Falls / Killers. */
+	private final int[] sub = new int[3];
 	/** Epoch ms of the last successful market load, or 0. */
 	private long lastUpdated;
 	private boolean hasMarketData;
@@ -80,9 +88,10 @@ class HomeView
 	 * @param onTab     run when a tab is clicked, to load it
 	 * @param onRefresh the refresh button
 	 * @param onOpen    opens an item from a row
+	 * @param onPlayer  opens a player's profile
 	 */
 	HomeView(ItemManager itemManager, JComponent welcome, JComponent offers, JComponent profit, Runnable onTab, Runnable onRefresh,
-		BiConsumer<Integer, String> onOpen)
+		BiConsumer<Integer, String> onOpen, Consumer<String> onPlayer, Runnable onMyProfile)
 	{
 		this.itemManager = itemManager;
 		this.onOpen = onOpen;
@@ -101,38 +110,51 @@ class HomeView
 			g -> tradeRow(itemManager, g.getId(), g.getName(), compact(g.getWanted()) + " @ " + compact(g.getBid()) + " \u00b7 " + compact(g.getOffered()) + " sell",
 				compact(g.getRevenue()) + "/h", true, onOpen));
 		gapsList.setEmptyText("No gaps right now.");
+		graveList = new RowList<>(g -> sub[2] + ":" + g.getVictim() + ":" + g.getKiller() + ":" + g.getAt(), g -> graveRow(g, onPlayer));
+		graveList.setEmptyText("No deaths seen yet.");
+		myProfile = linkLabel("My profile ›", onMyProfile);
+		myProfile.setAlignmentX(Component.LEFT_ALIGNMENT);
 
 		tabs.setOpaque(false);
-		JButton marketTab = tabButton("Market");
-		JButton flips = tabButton("Flips");
-		JButton gaps = tabButton("Gaps");
-		JButton live = segButton("Live");
-		JButton mine = segButton("My trades");
+		JButton[] tabButtons = {tabButton("Market"), tabButton("Trading"), tabButton("Hiscores")};
+		JButton[][] segs = {{segButton("Live"), segButton("My trades")}, {segButton("Flips"), segButton("Gaps")},
+			{segButton("Just died"), segButton("Falls"), segButton("Killers")}};
+		JPanel[] toggles = new JPanel[3];
 		Runnable style = () ->
 		{
-			styleTab(marketTab, tab == 0);
-			styleTab(flips, tab == 1);
-			styleTab(gaps, tab == 2);
-			styleSeg(live, !showMine);
-			styleSeg(mine, showMine);
-			subTabs.setVisible(tab == 0 && tabs.isVisible());
+			for (int t = 0; t < 3; t++)
+			{
+				styleTab(tabButtons[t], tab == t);
+				toggles[t].setVisible(tab == t);
+				for (int s = 0; s < segs[t].length; s++)
+				{
+					styleSeg(segs[t][s], sub[t] == s);
+				}
+			}
+			myProfile.setVisible(tab == 2 && tabs.isVisible());
 		};
-		marketTab.addActionListener(e -> selectTab(0, showMine, style, onTab));
-		flips.addActionListener(e -> selectTab(1, showMine, style, onTab));
-		gaps.addActionListener(e -> selectTab(2, showMine, style, onTab));
-		live.addActionListener(e -> selectTab(0, false, style, onTab));
-		mine.addActionListener(e -> selectTab(0, true, style, onTab));
-		style.run();
-		tabs.add(marketTab);
-		tabs.add(flips);
-		tabs.add(gaps);
-		JPanel toggle = new JPanel(new GridLayout(1, 2, 0, 0));
-		toggle.setBorder(new LineBorder(ColorScheme.MEDIUM_GRAY_COLOR));
-		toggle.add(live);
-		toggle.add(mine);
 		subTabs.setOpaque(false);
 		subTabs.setBorder(new EmptyBorder(10, 0, 8, 0));
-		subTabs.add(toggle);
+		for (int t = 0; t < 3; t++)
+		{
+			int tt = t;
+			tabButtons[t].addActionListener(e -> selectTab(tt, sub[tt], style, onTab));
+			tabs.add(tabButtons[t]);
+			toggles[t] = new JPanel(new GridLayout(1, segs[t].length, 0, 0));
+			toggles[t].setBorder(new LineBorder(ColorScheme.MEDIUM_GRAY_COLOR));
+			for (int s = 0; s < segs[t].length; s++)
+			{
+				int ss = s;
+				segs[t][s].addActionListener(e -> selectTab(tt, ss, style, onTab));
+				if (segs[t].length > 2)
+				{
+					segs[t][s].setBorder(new EmptyBorder(6, 10, 6, 10));
+				}
+				toggles[t].add(segs[t][s]);
+			}
+			subTabs.add(toggles[t]);
+		}
+		style.run();
 		subTabs.setMaximumSize(new Dimension(Integer.MAX_VALUE, 52));
 		subTabs.setAlignmentX(Component.LEFT_ALIGNMENT);
 		tabs.setMaximumSize(new Dimension(Integer.MAX_VALUE, 28));
@@ -158,6 +180,7 @@ class HomeView
 		panel.add(bond);
 		panel.add(tabs);
 		panel.add(subTabs);
+		panel.add(myProfile);
 		panel.add(Box.createVerticalStrut(4));
 		panel.add(updatedRow);
 		panel.add(Box.createVerticalStrut(2));
@@ -172,6 +195,8 @@ class HomeView
 		flipsList.getComponent().setVisible(false);
 		panel.add(gapsList.getComponent());
 		gapsList.getComponent().setVisible(false);
+		panel.add(graveList.getComponent());
+		graveList.getComponent().setVisible(false);
 		// The Market tab is selected first: say it's loading rather than show an empty list.
 		showLoading();
 	}
@@ -197,21 +222,39 @@ class HomeView
 		return tradeRow(itemManager, itemId, name, line2, Format.when(kind, ts), onOpen);
 	}
 
-	private void selectTab(int newTab, boolean mine, Runnable style, Runnable onTab)
+	private JComponent graveRow(MarketData.Grave g, Consumer<String> onPlayer)
 	{
-		if (newTab != tab || mine != showMine)
+		if (sub[2] == 2)
+		{
+			return clickable(lineRow(g.getKiller(), g.getKills() + " kills", GOOD), () -> onPlayer.accept(g.getKiller()));
+		}
+		String by = g.getKiller() != null ? g.getKiller() : g.isByPlayer() ? "a player" : g.getRegion();
+		String text = (g.getVictim() != null ? g.getVictim() : "A player") + (g.getLevel() != null ? " (" + g.getLevel() + ")" : "") + (by != null ? " \u00b7 " + by : "");
+		JComponent row = lineRow(text, Format.ago(g.getAt()), HC_RED, ColorScheme.LIGHT_GRAY_COLOR,
+			text + (g.getRegion() != null && !g.getRegion().equals(by) ? " \u00b7 " + g.getRegion() : ""));
+		return g.getVictim() != null ? clickable(row, () -> onPlayer.accept(g.getVictim())) : row;
+	}
+
+	private RowList<?> shown()
+	{
+		return tab == 1 ? (sub[1] == 0 ? flipsList : gapsList) : tab == 2 ? graveList : sub[0] == 1 ? mineList : marketList;
+	}
+
+	private void selectTab(int newTab, int newSub, Runnable style, Runnable onTab)
+	{
+		if (newTab != tab || newSub != sub[newTab])
 		{
 			tab = newTab;
-			showMine = mine;
+			sub[tab] = newSub;
 			// A different tab starts at its first page and doesn't flash rows as new.
-			(tab == 1 ? flipsList : tab == 2 ? gapsList : mine ? mineList : marketList).reset();
+			shown().reset();
 			showOnly(null);
 			if (tab != 0)
 			{
 				setStats("");
 				showMessage("Loading\u2026");
 			}
-			else if (!mine)
+			else if (sub[0] == 0)
 			{
 				if (hasMarketData)
 				{
@@ -263,7 +306,7 @@ class HomeView
 	/** True when the "My trades" tab is selected. */
 	boolean isShowingMine()
 	{
-		return tab == 0 && showMine;
+		return tab == 0 && sub[0] == 1;
 	}
 
 	void showMine(List<TradeEvent> trades)
@@ -279,6 +322,7 @@ class HomeView
 	{
 		tabs.setVisible(false);
 		subTabs.setVisible(false);
+		myProfile.setVisible(false);
 		bond.setVisible(false);
 		setStats("");
 		message.setVisible(false);
@@ -289,22 +333,23 @@ class HomeView
 	void showTabs()
 	{
 		tabs.setVisible(true);
-		subTabs.setVisible(tab == 0);
+		subTabs.setVisible(true);
+		myProfile.setVisible(tab == 2);
 	}
 
 	boolean isShowingLive()
 	{
-		return tab == 0 && !showMine;
+		return tab == 0 && sub[0] == 0;
 	}
 
 	boolean isShowingFlips()
 	{
-		return tab == 1;
+		return tab == 1 && sub[1] == 0;
 	}
 
 	boolean isShowingGaps()
 	{
-		return tab == 2;
+		return tab == 1 && sub[1] == 1;
 	}
 
 	void showFlips(List<MarketData.Flip> flips, long capital)
@@ -325,10 +370,24 @@ class HomeView
 		tick();
 	}
 
-	/** A failed Flips or Gaps load: said only while nothing has loaded. */
+	boolean isShowingHiscores()
+	{
+		return tab == 2;
+	}
+
+	void showGraves(MarketData.Graveyard g)
+	{
+		setStats(sub[2] == 0 ? "The newest Hardcore deaths" : sub[2] == 1 ? "The highest-level deaths" : "Most player kills");
+		message.setVisible(false);
+		showOnly(graveList);
+		graveList.setItems(sub[2] == 0 ? g.getRecent() : sub[2] == 1 ? g.getHighest() : g.getTopPlayers());
+		tick();
+	}
+
+	/** A failed Trading or Hiscores load: said only while nothing has loaded. */
 	void showTabError(String text)
 	{
-		if ((tab == 1 ? flipsList : gapsList).getComponent().isVisible())
+		if (shown().getComponent().isVisible())
 		{
 			return;
 		}
@@ -342,6 +401,7 @@ class HomeView
 		mineList.getComponent().setVisible(list == mineList);
 		flipsList.getComponent().setVisible(list == flipsList);
 		gapsList.getComponent().setVisible(list == gapsList);
+		graveList.getComponent().setVisible(list == graveList);
 	}
 
 	/** Show the merged Market feed ({@link FeedMerge}): each item's latest trade ({@link MarketRows}), newest first. */
@@ -387,7 +447,7 @@ class HomeView
 		marketStats = "";
 		lastUpdated = 0;
 		failed = null;
-		if (tab == 0 && !showMine)
+		if (isShowingLive())
 		{
 			showLoading();
 		}
@@ -408,7 +468,7 @@ class HomeView
 	{
 		String text;
 		Color color = ColorScheme.LIGHT_GRAY_COLOR;
-		if (tab != 0 || showMine || !hasMarketData)
+		if (!isShowingLive() || !hasMarketData)
 		{
 			text = "";
 		}
@@ -422,7 +482,7 @@ class HomeView
 		{
 			text = "Updated " + Format.updatedAgo(lastUpdated, System.currentTimeMillis());
 		}
-		boolean rowShown = tab == 0 && !showMine && hasMarketData;
+		boolean rowShown = isShowingLive() && hasMarketData;
 		if (updatedRow.isVisible() != rowShown)
 		{
 			updatedRow.setVisible(rowShown);
@@ -447,6 +507,7 @@ class HomeView
 		mineList.stop();
 		flipsList.stop();
 		gapsList.stop();
+		graveList.stop();
 	}
 
 	private void setStats(String text)
