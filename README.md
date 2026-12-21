@@ -6,6 +6,8 @@ Hardcore Worlds have their own economy, so the main game's GE price guides don't
 a shared Hardcore price index from the trades of the players who use it, and keeps track of your own offers and
 trades. It stays idle on every other world.
 
+All prices, the money making list, the Death Map and the hiscores are also on the website: **[hcwtoolkit.com](https://hcwtoolkit.com)**.
+
 ## Features
 
 ### Hardcore market prices
@@ -64,7 +66,7 @@ Under **Configuration > Hardcore World Tool Kit**, or the gear button in the pan
 - **Delete my shared data** in the panel (while connected) removes everything your computer has shared. You can turn
   sharing off at any time.
 - The full privacy notice:
-  [hardcore-ge-tracker-107023686748.europe-north1.run.app/privacy/hardcore](https://hardcore-ge-tracker-107023686748.europe-north1.run.app/privacy/hardcore)
+  [hcwtoolkit.com/privacy/hardcore](https://hcwtoolkit.com/privacy/hardcore)
 
 ## FAQ
 
